@@ -22,7 +22,7 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	gikBin = filepath.Join(tmp, "gik")
-	if out, err := exec.Command("go", "build", "-o", gikBin, ".").CombinedOutput(); err != nil {
+	if out, err := exec.Command("go", "build", "-ldflags", "-X main.version=9.8.7-test", "-o", gikBin, ".").CombinedOutput(); err != nil {
 		panic(fmt.Sprintf("build: %v\n%s", err, out))
 	}
 	if err := os.Symlink(gikBin, filepath.Join(tmp, "giki")); err != nil {
@@ -384,7 +384,7 @@ func TestHelpAndVersion(t *testing.T) {
 		t.Error("help must show the examples before the flags")
 	}
 	r = s.run(s.root, "--version")
-	expect(t, r, 0, "gik dev\n")
+	expect(t, r, 0, "gik 9.8.7-test\n") // stamped by -ldflags, as the release build does
 }
 
 // TestNoThirdPartyModules keeps gik on the standard library: go.mod must
