@@ -1,0 +1,48 @@
+version: 2
+
+project_name: gik
+
+builds:
+  - id: gik
+    main: ./cmd/gik
+    binary: gik
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -X main.version={{ .Version }}
+    # Windows is out of scope: WSL2 uses the Linux build.
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+
+archives:
+  - id: gik
+    formats: [tar.gz]
+    name_template: "gik-{{ .Version }}-{{ .Os }}-{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - CHANGELOG.md
+      - completions/_gik
+      - completions/gik.bash
+
+checksum:
+  name_template: "gik-{{ .Version }}-checksums.txt"
+  algorithm: sha256
+
+# Releases are created as drafts, then attested, then published by the
+# workflow, so they stay compatible with immutable releases.
+release:
+  draft: true
+  replace_existing_draft: true
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^docs(\\(.+\\))?:"
+      - "^test(\\(.+\\))?:"
+      - "^ci(\\(deps\\))?:"
+      - "^build\\(deps\\):"

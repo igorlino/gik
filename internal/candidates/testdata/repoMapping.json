@@ -1,0 +1,5 @@
+{
+  "github.com/example/one": {"paths": ["@ROOT@/gk-mapped"]},
+  "github.com/example/two": {"paths": ["@ROOT@/shared", "@ROOT@/gk-tab"]},
+  "broken": {"paths": "not-a-list"}
+}

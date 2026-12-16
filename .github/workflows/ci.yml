@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      - uses: rvben/rumdl@78baf2eacf51b8080050a7c3d14764846911b388 # v0.3.7
+        with:
+          version: 0.3.5
+          install-only: true
+      # The completion tests need zsh; the Ubuntu image does not ship it.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get install -y --no-install-recommends zsh
+      # The Ubuntu image ships ShellCheck; the macOS one does not.
+      - if: runner.os == 'macOS'
+        run: brew install shellcheck
+      - run: just check
+      # Known vulnerabilities in the standard library or the code paths gik uses.
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+  release-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: "~> v2"
+          args: check

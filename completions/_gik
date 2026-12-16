@@ -1,0 +1,35 @@
+#compdef gik giki
+# zsh completion for gik and giki: flags, client names after -c, and the
+# known repos (from gik -l) matched on their last path component.
+
+local -a repos
+local p
+
+if [[ ${words[CURRENT-1]} == (-c|--client) ]]; then
+  compadd -- gitkraken sourcegit lazygit
+  return
+fi
+
+if [[ $PREFIX == -* ]]; then
+  compadd -- -n -i -c -l -v -j -C -h \
+    --dry-run --interactive --client --list --verbose --json --check --help --version
+  return
+fi
+
+# A word that looks like a path completes as a directory.
+if [[ $PREFIX == (/|./|../|\~)* || $PREFIX == (.|..) ]]; then
+  _files -/
+  return
+fi
+
+for p in ${(f)"$(gik -l 2>/dev/null)"}; do
+  [[ ${${p:t}:l} == *${PREFIX:l}* ]] && repos+=("$p")
+done
+
+if (( $#repos )); then
+  # -U: the word is a query, so replace it instead of matching it as a prefix.
+  # compadd quotes each path, so spaces survive.
+  compadd -U -- $repos
+else
+  _files -/
+fi

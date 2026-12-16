@@ -1,0 +1,12 @@
+{
+  "appearance": {"theme": "dark"},
+  "tabInfo": {
+    "activeTab": 0,
+    "tabs": [
+      {"id": "t1", "type": "REPO", "repoPath": "@ROOT@/gk-tab/"},
+      {"id": "t2", "type": "REPO", "repoPath": "@ROOT@/shared/"},
+      {"id": "t3", "type": "LAUNCHPAD"},
+      {"id": "t4", "type": "REPO", "repoPath": "@ROOT@/stale/"}
+    ]
+  }
+}
