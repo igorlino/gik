@@ -29,8 +29,10 @@ cat <<EOF
 class Gik < Formula
   desc "Open a git repository in GitKraken, SourceGit or lazygit"
   homepage "https://github.com/${repo}"
-  version "${version}"
   license "MIT"
+
+  depends_on "fzf"
+  depends_on "zoxide"
 
   on_macos do
     on_arm do
@@ -53,9 +55,6 @@ class Gik < Formula
       sha256 "${linux_amd64}"
     end
   end
-
-  depends_on "fzf"
-  depends_on "zoxide"
 
   def install
     bin.install "gik"
