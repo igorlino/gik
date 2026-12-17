@@ -69,6 +69,11 @@ type Client struct {
 	detect func(e Env) string
 	launch func(e Env, bin, root string) error
 	hint   func(e Env) string
+	// windowTitle is the title of the client's window once root is open.
+	// On WSL, Launch uses it to bring the window to the front, because
+	// WSLg does not let a client take the focus itself. Nil for clients
+	// without a window.
+	windowTitle func(e Env, root string) string
 }
 
 // Detect returns the program or app bundle of the client, or "" when it is
@@ -76,12 +81,18 @@ type Client struct {
 func (c Client) Detect(e Env) string { return c.detect(e) }
 
 // Launch opens root in the client found at bin. For a TUI client it returns
-// only on failure.
+// only on failure. On WSL it then brings a GUI client's window to the front.
 func (c Client) Launch(e Env, bin, root string) error {
 	if !c.TUI && e.OS != MacOS && e.Getenv("DISPLAY") == "" && e.Getenv("WAYLAND_DISPLAY") == "" {
 		return ErrNoDisplay
 	}
-	return c.launch(e, bin, root)
+	if err := c.launch(e, bin, root); err != nil {
+		return err
+	}
+	if e.OS == WSL && c.windowTitle != nil {
+		focusWSLWindow(e, c.windowTitle(e, root))
+	}
+	return nil
 }
 
 // Hint is the command or page that installs the client on this OS.
@@ -227,6 +238,31 @@ func startDetached(bin string, args ...string) error {
 		return err
 	}
 	return cmd.Process.Release()
+}
+
+// focusWSLWindow asks Windows, through powershell.exe, to bring the WSLg
+// window with the given title to the front. It does not wait: a helper
+// process retries for up to 30 seconds, so a client that is still starting
+// gets the focus once its window appears. Without powershell.exe it does
+// nothing.
+func focusWSLWindow(e Env, title string) {
+	ps, err := exec.LookPath("powershell.exe")
+	if err != nil {
+		return
+	}
+	if d := e.Getenv("WSL_DISTRO_NAME"); d != "" {
+		title += " (" + d + ")"
+	}
+	_ = startDetached(ps, "-NoProfile", "-NonInteractive", "-Command", activateScript(title))
+}
+
+// activateScript is the PowerShell script that activates the window whose
+// title is, starts with or ends with title, retrying every 250 ms.
+func activateScript(title string) string {
+	quoted := "'" + strings.ReplaceAll(title, "'", "''") + "'"
+	return "$w = New-Object -ComObject WScript.Shell; " +
+		"for ($i = 0; $i -lt 120; $i++) { if ($w.AppActivate(" + quoted + ")) { exit 0 }; Start-Sleep -Milliseconds 250 }; " +
+		"exit 1"
 }
 
 // runOpener runs the macOS opener (GIK_OPEN, default open) and waits for it.

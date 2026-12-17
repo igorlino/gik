@@ -70,6 +70,7 @@ A word is a path, not a query, when it is `.`, `..`, starts with `/`, `./`, `../
 
 A client named by `-c` or `GIK_CLIENT` that is not installed is an error: gik does not fall back to another client.
 On Linux, a GUI client needs `DISPLAY` or `WAYLAND_DISPLAY` (WSLg sets both).
+On WSL2, gik asks Windows through `powershell.exe` to bring the GitKraken or SourceGit window to the front, because WSLg does not let them take the focus (GitKraken even waits for it before it opens the tab).
 lazygit needs a terminal; gik replaces itself with it.
 
 ## For scripts and agents
