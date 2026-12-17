@@ -242,13 +242,23 @@ func startDetached(bin string, args ...string) error {
 
 // focusWSLWindow asks Windows, through powershell.exe, to bring the WSLg
 // window with the given title to the front. It does not wait: a helper
-// process retries for up to 30 seconds, so a client that is still starting
-// gets the focus once its window appears. Without powershell.exe it does
-// nothing.
+// process retries for up to 20 seconds, so a client that is still starting
+// gets the focus once its window appears. The helper gives up as soon as
+// another window takes the front, so it never pulls the user away from
+// what they moved on to. GIK_NO_FOCUS=1 turns it off. Without powershell.exe
+// it does nothing.
 func focusWSLWindow(e Env, title string) {
+	if v := e.Getenv("GIK_NO_FOCUS"); v != "" && v != "0" {
+		return
+	}
 	ps, err := exec.LookPath("powershell.exe")
 	if err != nil {
-		return
+		// Without appendWindowsPath, Windows programs are not on PATH, but
+		// interop still runs them (WSL_INTEROP is set when it is on).
+		ps = windowsPowerShell
+		if e.Getenv("WSL_INTEROP") == "" || !isExecutable(ps) {
+			return
+		}
 	}
 	if d := e.Getenv("WSL_DISTRO_NAME"); d != "" {
 		title += " (" + d + ")"
@@ -256,12 +266,24 @@ func focusWSLWindow(e Env, title string) {
 	_ = startDetached(ps, "-NoProfile", "-NonInteractive", "-Command", activateScript(title))
 }
 
+// windowsPowerShell is where Windows keeps powershell.exe, seen from WSL.
+var windowsPowerShell = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+
 // activateScript is the PowerShell script that activates the window whose
-// title is, starts with or ends with title, retrying every 250 ms.
+// title is, starts with or ends with title, retrying every 250 ms for up to
+// 20 seconds. It stops early when the foreground window changes from the one
+// in front when it started: the user moved on, or the window came up and
+// took the focus by itself.
 func activateScript(title string) string {
 	quoted := "'" + strings.ReplaceAll(title, "'", "''") + "'"
-	return "$w = New-Object -ComObject WScript.Shell; " +
-		"for ($i = 0; $i -lt 120; $i++) { if ($w.AppActivate(" + quoted + ")) { exit 0 }; Start-Sleep -Milliseconds 250 }; " +
+	return "Add-Type -Namespace Gik -Name W -MemberDefinition " +
+		"'[DllImport(\"user32.dll\")] public static extern System.IntPtr GetForegroundWindow();'; " +
+		"$start = [Gik.W]::GetForegroundWindow(); " +
+		"$w = New-Object -ComObject WScript.Shell; " +
+		"for ($i = 0; $i -lt 80; $i++) { " +
+		"if ([Gik.W]::GetForegroundWindow() -ne $start) { exit 2 }; " +
+		"if ($w.AppActivate(" + quoted + ")) { exit 0 }; " +
+		"Start-Sleep -Milliseconds 250 }; " +
 		"exit 1"
 }
 
