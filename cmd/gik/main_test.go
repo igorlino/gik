@@ -487,6 +487,9 @@ func TestListLatency(t *testing.T) {
 	var paths []string
 	for i := 0; i < 100; i++ {
 		d := s.mkdir(fmt.Sprintf("many/r%03d/.git", i))
+		if err := os.WriteFile(filepath.Join(d, "HEAD"), []byte("ref: refs/heads/main\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
 		paths = append(paths, filepath.Dir(d))
 	}
 	s.zoxideStub(paths...)
