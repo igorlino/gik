@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -225,11 +227,18 @@ func TestEveryVariableIsDocumented(t *testing.T) {
 
 // The README stays a front page. It counts words, not lines, because the
 // Markdown style puts one sentence on each line.
+// A line that is only an image is not counted: its alt text is read by screen
+// readers in place of the image, and the budget must not make it shorter.
 func TestReadmeBudget(t *testing.T) {
 	n := 0
-	for _, f := range strings.Fields(readDoc(t, "README.md")) {
-		if strings.IndexFunc(f, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) >= 0 {
-			n++
+	for _, line := range strings.Split(readDoc(t, "README.md"), "\n") {
+		if imageLine.MatchString(line) {
+			continue
+		}
+		for _, f := range strings.Fields(line) {
+			if strings.IndexFunc(f, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) >= 0 {
+				n++
+			}
 		}
 	}
 	if n > maxReadmeWords {
@@ -282,5 +291,61 @@ func TestExitCodesAgree(t *testing.T) {
 	}
 	if got := strings.Join(codes, " "); got != readme {
 		t.Errorf("exit codes: README.md has %s, gik -h has %s", readme, got)
+	}
+}
+
+var (
+	imageLine = regexp.MustCompile(`^\[?!\[[^\]]*\]\([^)]*\)(\]\([^)]*\))?$`)
+	repoLink  = regexp.MustCompile(`https://github\.com/igorlino/gik/blob/main/([^"#]+)(?:#([^"]+))?"`)
+	localRef  = regexp.MustCompile(`(?:href|src)="([^":#/][^":#]*)"`)
+	siteTab   = regexp.MustCompile(`role="tab"[^>]*>([^<]+)</button>`)
+	demoTab   = regexp.MustCompile(`"tab": "([^"]+)"`)
+)
+
+// The website links to files of this repository, and loads its own assets.
+// llms.txt is copied into the site when it is deployed.
+func TestSiteLinksResolve(t *testing.T) {
+	page := readDoc(t, "site/index.html")
+	for _, m := range repoLink.FindAllStringSubmatch(page, -1) {
+		b, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(m[1])))
+		if err != nil {
+			t.Errorf("site/index.html: the link to %s does not resolve", m[1])
+			continue
+		}
+		if m[2] != "" && !anchors(string(b))[m[2]] {
+			t.Errorf("site/index.html: the link to %s#%s points at a missing heading", m[1], m[2])
+		}
+	}
+	for _, m := range localRef.FindAllStringSubmatch(page, -1) {
+		path := filepath.Join(repoRoot, "site", filepath.FromSlash(m[1]))
+		if m[1] == "llms.txt" {
+			path = filepath.Join(repoRoot, "llms.txt")
+		}
+		if _, err := os.Stat(path); err != nil {
+			t.Errorf("site/index.html: %s does not exist", m[1])
+		}
+	}
+}
+
+// The website has one tab per demo that has a tab, in the same order and
+// with the same label.
+func TestSiteTabsMatchTheDemos(t *testing.T) {
+	tabs := siteTab.FindAllStringSubmatch(readDoc(t, "site/index.html"), -1)
+	demos := demoTab.FindAllStringSubmatch(readDoc(t, "site/demo.js"), -1)
+	if len(tabs) == 0 || len(tabs) != len(demos) {
+		t.Fatalf("site/index.html has %d tabs and site/demo.js has %d demos with a tab", len(tabs), len(demos))
+	}
+	for i, tab := range tabs {
+		if tab[1] != demos[i][1] {
+			t.Errorf("tab %d is %q but its demo is %q", i+1, tab[1], demos[i][1])
+		}
+	}
+}
+
+// The README banner is drawn from the current docs/assets/banner.txt.
+func TestBannerIsCurrent(t *testing.T) {
+	txt := readDoc(t, "docs/assets/banner.txt")
+	if !strings.Contains(readDoc(t, "docs/assets/banner.svg"), fmt.Sprintf("banner.txt sha256:%x", sha256.Sum256([]byte(txt)))) {
+		t.Error("docs/assets/banner.svg was not drawn from the current banner.txt: run just banner")
 	}
 }

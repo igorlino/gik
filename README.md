@@ -1,5 +1,7 @@
 # gik
 
+[![gik banner. In a terminal, gik run in ~/projects/webapp/src/api opens ~/projects/webapp in SourceGit. Run in ~/notes, it reports that the directory is not inside a git repository and suggests giki. Links to the gik website.](docs/assets/banner.svg)](https://igorlino.github.io/gik/)
+
 **Open a git repository in GitKraken, SourceGit or lazygit from the shell, as `code .` does for VS Code.**
 `gik` finds the repository root from any subdirectory, from a path, or from a part of the repository's name.
 `giki` lets you pick one of your repositories with fzf first, as `zi` does for `z`.
@@ -69,6 +71,7 @@ On WSL2, `gik` brings the GitKraken or SourceGit window to the front.
   `giki`, `gik -i` and the lazygit client exit 2 without a terminal.
 
 The [gik-cli skill](skills/gik-cli/SKILL.md) teaches coding agents these rules: `npx skills add igorlino/gik -g`.
+Machine-readable index: [`llms.txt`](llms.txt).
 
 ## Exit codes
 
@@ -100,6 +103,7 @@ The [gik-cli skill](skills/gik-cli/SKILL.md) teaches coding agents these rules: 
 | [Installation](docs/installation.md) | install with Homebrew or Go, verify a release, or uninstall |
 | [gik-cli skill](skills/gik-cli/SKILL.md) | let a coding agent use `gik` |
 | [CHANGELOG.md](CHANGELOG.md) | see what changed in each release |
+| [Website](https://igorlino.github.io/gik/) | see `gik` run, and share a link to it |
 
 ## Status
 

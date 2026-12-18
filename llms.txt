@@ -1,0 +1,19 @@
+# gik
+
+> gik is a single-binary CLI that opens a git repository in GitKraken, SourceGit or lazygit from the shell, as `code .` does for VS Code. It resolves the repository root from any subdirectory, from a path, or from a part of the repository's name, and lists the repositories the user works in.
+
+Agents: resolve with `gik -n` (prints the root, opens nothing), list with `gik -l -j`, check what is installed with `gik -C -j`. Never run `giki`, `gik -i` or `gik -c lazygit`: they need a terminal. Exit codes: 0 done, 1 not a repository or no match, 2 usage error or no terminal, 4 a needed program is missing, 130 the picker was cancelled.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/igorlino/gik/main/README.md): what gik is, install, examples, the JSON shapes and the exit codes
+- [Usage](https://raw.githubusercontent.com/igorlino/gik/main/docs/usage.md): paths and queries, known repos, choosing the client, every flag and environment variable
+- [Installation](https://raw.githubusercontent.com/igorlino/gik/main/docs/installation.md): Homebrew, Go, verifying a release, uninstall
+
+## Skills
+
+- [gik-cli](https://raw.githubusercontent.com/igorlino/gik/main/skills/gik-cli/SKILL.md): how an agent resolves, lists and opens repositories with `gik`
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/igorlino/gik/main/CHANGELOG.md)

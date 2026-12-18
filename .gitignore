@@ -1,2 +1,4 @@
 bin/
 dist/
+# Copied from the repository root when the site is deployed.
+site/llms.txt

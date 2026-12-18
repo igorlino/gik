@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A website at <https://igorlino.github.io/gik/> with real output of `gik`, a banner at the top of the README, and `llms.txt` for agents.
 - The README is a front page, and the reference moves to [Usage](docs/usage.md) and [Installation](docs/installation.md), which ship in the release archives.
 - The `gik-cli` skill no longer loads for the root of the current repository, gives lazygit commands to the user, and asks when a name matches several repos.
 

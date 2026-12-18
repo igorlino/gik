@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gik: open a git repository in your git client</title>
+<meta name="description" content="Open a git repository in GitKraken, SourceGit or lazygit from the shell, as code . does for VS Code: from any subdirectory, from a path, or from a part of its name.">
+<link rel="canonical" href="https://igorlino.github.io/gik/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gik">
+<meta property="og:url" content="https://igorlino.github.io/gik/">
+<meta property="og:title" content="gik: open a git repository in your git client">
+<meta property="og:description" content="Open a git repository in GitKraken, SourceGit or lazygit from the shell, as code . does for VS Code.">
+<meta property="og:image" content="https://igorlino.github.io/gik/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gik: open a git repository in GitKraken, SourceGit or lazygit from the shell">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://igorlino.github.io/gik/og.png">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090d'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='20' font-weight='700' text-anchor='middle' fill='%23ff8a3d'%3Eg%3C/text%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top"><span class="prompt">$</span> gik</a>
+  <nav>
+    <a href="#why">Why</a>
+    <a href="#start">Quickstart</a>
+    <a href="#clients">Clients</a>
+    <a href="#repos">Known repos</a>
+    <a href="#agents">Agents</a>
+    <a href="#docs">Documentation</a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="theme" aria-label="Switch theme" hidden></button>
+    <a class="btn small" href="https://github.com/igorlino/gik">GitHub</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">GitKraken · SourceGit · lazygit · single binary · MIT</p>
+    <h1>Open any repo<br><span class="grad">in your git client.</span></h1>
+    <p class="lede">Open a git repository in GitKraken, SourceGit or lazygit from the shell, as <code>code .</code> does for VS Code. <code>gik</code> finds the repository root from any subdirectory, from a path, or from a part of the repository's name.</p>
+
+    <div class="install" data-copy="brew install igorlino/tap/gik">
+      <span class="prompt">$</span>
+      <code>brew install igorlino/tap/gik</code>
+      <button type="button" aria-label="Copy install command">Copy</button>
+    </div>
+    <p class="sub"><a href="https://github.com/igorlino/gik/blob/main/docs/installation.md">Other install methods</a> · <a href="https://github.com/igorlino/gik/releases/latest">Latest release</a> · macOS, Linux and WSL2</p>
+
+    <div class="term" id="term" role="tabpanel" tabindex="0" aria-labelledby="tab-0" hidden>
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span id="term-title">gik</span></div>
+      <pre id="term-body"></pre>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Demo command" hidden>
+      <button type="button" role="tab" id="tab-0" aria-controls="term" aria-selected="true" class="on">gik</button>
+      <button type="button" role="tab" id="tab-1" aria-controls="term" aria-selected="false">gik outside a repo</button>
+      <button type="button" role="tab" id="tab-2" aria-controls="term" aria-selected="false">gik -n pay</button>
+      <button type="button" role="tab" id="tab-3" aria-controls="term" aria-selected="false">gik -l -v</button>
+      <button type="button" role="tab" id="tab-4" aria-controls="term" aria-selected="false">gik -C</button>
+    </div>
+    <div class="demo-ctl"><button type="button" id="demo-pause" hidden>Pause the demo</button></div>
+    <p class="sub">From a subdirectory, <code>gik</code> opens the repository root. Outside a repository, it opens nothing and says what to try. <code>giki</code> lets you pick one of your repositories with fzf first, as <code>zi</code> does for <code>z</code>.</p>
+  </section>
+
+  <section id="why" class="reveal">
+    <h2>Why</h2>
+    <p class="sect-lede">GitKraken's own <code>gk graph --gitkraken</code> passes the current directory as it is, and exits 0 either way.</p>
+    <div class="cols">
+      <article class="card spot">
+        <h3>From a subdirectory</h3>
+        <p>GitKraken reports that it found no repository.</p>
+      </article>
+      <article class="card spot">
+        <h3>Outside a repository</h3>
+        <p>GitKraken offers to initialize one and make a first commit.</p>
+      </article>
+    </div>
+    <p class="note"><code>gik</code> resolves the repository root with <code>git rev-parse --show-toplevel</code> and checks it before it starts a client. It refuses a directory that is not in a repository, refuses a bare repository, and warns about a repository without commits.</p>
+  </section>
+
+  <section id="start" class="reveal">
+    <h2>Quickstart</h2>
+    <div class="install" data-copy="brew install igorlino/tap/gik">
+      <span class="prompt">$</span>
+      <code>brew install igorlino/tap/gik</code>
+      <button type="button" aria-label="Copy the command that installs gik">Copy</button>
+    </div>
+    <p class="sub">Homebrew works on macOS and on Linux, including Ubuntu and WSL2. It installs <code>gik</code>, <code>giki</code>, the completions, fzf and zoxide. <a href="https://github.com/igorlino/gik/blob/main/docs/installation.md">Other install methods</a></p>
+    <ol class="steps">
+      <li><code>brew install lazygit</code><span>or a GUI client: GitKraken or SourceGit</span></li>
+      <li><code>gik -C</code><span>shows what is installed and what is missing</span></li>
+      <li><code>gik</code><span>open the repo of the current directory, from any subdirectory</span></li>
+      <li><code>gik webapp</code><span>open the best match from your known repos</span></li>
+      <li><code>giki</code><span>pick a known repo with fzf, with a preview</span></li>
+    </ol>
+    <p class="note">Every flag and setting: <a href="https://github.com/igorlino/gik/blob/main/docs/usage.md">Usage</a>.</p>
+  </section>
+
+  <section id="clients" class="reveal">
+    <h2>Clients</h2>
+    <p class="sect-lede"><code>-c</code> picks one, <code>GIK_CLIENT</code> sets your default, and otherwise <code>gik</code> uses the first one installed.</p>
+    <div class="grid three">
+      <a class="card spot" href="https://www.gitkraken.com/"><code>gitkraken</code><p>GitKraken Desktop, a GUI client. Proprietary.</p></a>
+      <a class="card spot" href="https://github.com/sourcegit-scm/sourcegit"><code>sourcegit</code><p>SourceGit, a GUI client. MIT.</p></a>
+      <a class="card spot" href="https://github.com/jesseduffield/lazygit"><code>lazygit</code><p>lazygit, a terminal client. MIT. <code>gik</code> replaces itself with it.</p></a>
+    </div>
+    <p class="note">On WSL2, <code>gik</code> brings the GitKraken or SourceGit window to the front.</p>
+  </section>
+
+  <section id="repos" class="reveal">
+    <h2>Known repos</h2>
+    <p class="sect-lede"><code>gik &lt;query&gt;</code>, <code>giki</code> and <code>gik -l</code> look in three places, in this order.</p>
+    <div class="grid three">
+      <article class="card spot"><code>zoxide</code><p>The directories you visit, in frecency order. <code>gik</code> adds each repository it opens.</p></article>
+      <article class="card spot"><code>GIK_ROOTS</code><p>The child repositories of each directory you list, such as <code>~/projects:~/work</code>.</p></article>
+      <article class="card spot"><code>GitKraken</code><p>The repositories GitKraken Desktop remembers: its open tabs and its repository mapping.</p></article>
+    </div>
+    <p class="note">A query matches like zoxide keywords. How, exactly: <a href="https://github.com/igorlino/gik/blob/main/docs/usage.md#paths-and-queries">Paths and queries</a>.</p>
+  </section>
+
+  <section id="agents" class="reveal">
+    <h2>For scripts and agents</h2>
+    <p class="sect-lede">Results go to stdout, messages and <code>try:</code> hints to stderr, and <code>gik</code> never prompts. Stable exit codes, and JSON with <code>-j</code>.</p>
+    <div class="split">
+      <div class="term static" hidden>
+        <div class="bar"><i></i><i></i><i></i><span>gik -l -j api</span></div>
+<pre id="json-body"></pre>
+      </div>
+      <div class="side">
+        <h3>The gik-cli skill</h3>
+        <p>It teaches a coding agent to resolve a repo with <code>gik -n</code>, list repos as JSON, and open a client only when you ask.</p>
+        <div class="install" data-copy="npx skills add igorlino/gik -g">
+          <span class="prompt">$</span>
+          <code>npx skills add igorlino/gik -g</code>
+          <button type="button" aria-label="Copy the command that installs the skill">Copy</button>
+        </div>
+        <p class="sub"><a href="https://github.com/igorlino/gik/blob/main/skills/gik-cli/SKILL.md">The skill</a> · <a href="https://github.com/igorlino/gik#exit-codes">Exit codes</a> · <a href="llms.txt">llms.txt</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rely" class="reveal">
+    <h2>What you can rely on</h2>
+    <ul class="pills">
+      <li class="spot"><b>No dependencies at run time but <code>git</code>.</b> <code>giki</code> needs fzf, and zoxide gives the best repo list.</li>
+      <li class="spot"><b>No files of its own.</b> No config, cache or state. It only reads zoxide's list, GitKraken's repo map and SourceGit's preferences.</li>
+      <li class="spot"><b>No shell.</b> Every program starts with an argument list, and gets only absolute paths.</li>
+      <li class="spot"><b>Verified releases.</b> SHA256 checksums and build provenance attestations.</li>
+    </ul>
+  </section>
+
+  <section id="docs" class="reveal">
+    <h2>Documentation</h2>
+    <div class="links">
+      <a href="https://github.com/igorlino/gik/blob/main/docs/usage.md">Usage</a>
+      <a href="https://github.com/igorlino/gik/blob/main/docs/installation.md">Installation</a>
+      <a href="https://github.com/igorlino/gik/blob/main/skills/gik-cli/SKILL.md">gik-cli skill</a>
+      <a href="https://github.com/igorlino/gik/blob/main/CHANGELOG.md">Changelog</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>gik · <a href="https://github.com/igorlino/gik/blob/main/LICENSE">MIT</a> · an independent open source project, not backed by any company</span>
+  <span><a href="https://github.com/igorlino/gik/releases">Releases</a> · <a href="https://github.com/igorlino/gik/issues">Issues</a> · <a href="https://github.com/igorlino/gik/blob/main/SECURITY.md">Security</a></span>
+</footer>
+
+<p id="copy-status" class="sr-only" role="status"></p>
+
+<script src="demo.js"></script>
+<script src="player.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
