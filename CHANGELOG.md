@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 (2026-12-18)
+
+- On WSL2, GitKraken and SourceGit now come to the front when gik opens a repository.
+  A GitKraken that was already running opened the tab only after a click on its window.
+  `GIK_NO_FOCUS=1` turns this off.
+- Known repositories: a `.git` directory without `HEAD`, written by other tools, is no longer listed.
+  A repository reached through a symlink is listed once.
+  GitKraken's repositories are read in a fixed order, so a query always opens the same one.
+- The Homebrew formula passes `brew audit --strict`.
+- The README explains how to uninstall gik.
+
 ## 0.1.0 (2026-12-17)
 
 - `gik` opens the repository of the current directory, a path or a query in GitKraken, SourceGit or lazygit.
