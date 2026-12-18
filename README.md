@@ -37,6 +37,20 @@ Each release archive carries a build provenance attestation: `gh attestation ver
 With Go: `go install github.com/igorlino/gik/cmd/gik@latest`, then link `giki` to `gik` and copy the files in [completions](completions) yourself.
 gik runs with `git` alone: `giki` needs `fzf`, and `zoxide` gives the best repo list.
 
+### Uninstall
+
+```bash
+brew uninstall gik                 # gik, giki and the completions
+brew autoremove                    # fzf and zoxide, if nothing else needs them
+brew untap igorlino/tap            # if no other formula from the tap is installed
+npx skills remove gik-cli -g -y    # the agent skill, if you installed it
+```
+
+gik writes no files of its own: no config, cache or state.
+It only reads zoxide's list, GitKraken's repo map and SourceGit's preferences.
+If zsh still offers `gik` completions, remove `~/.zcompdump*` and open a new shell.
+With Go, remove `$(go env GOPATH)/bin/gik`, the `giki` link and the completion files you copied.
+
 ## Why
 
 GitKraken's own `gk graph --gitkraken` passes the current directory as it is.
