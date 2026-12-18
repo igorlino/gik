@@ -225,7 +225,7 @@ print(f"{os.path.relpath(NARROW, ROOT)}: {len(narrow) // 1024} KiB")
 
 og, _ = build(1200, 630, False, {
     "graph": (1120, 70), "word": (72, 150, 120),
-    "tagline": ["open a repo in GitKraken, SourceGit or lazygit,", "from any subdirectory, a path or a name"],
+    "tagline": ["open a repo in your git client from the shell:", "GitKraken, SourceGit or lazygit"],
     "term": (72, 300, 1056, 260), "font": 20,
 })
 import cairosvg  # noqa: E402  only needed for the PNG
