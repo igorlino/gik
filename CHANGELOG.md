@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The README is a front page, and the reference moves to [Usage](docs/usage.md) and [Installation](docs/installation.md), which ship in the release archives.
+
 ## 0.1.1 (2026-12-18)
 
 - On WSL2, GitKraken and SourceGit now come to the front when gik opens a repository.

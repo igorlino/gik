@@ -1,0 +1,44 @@
+name: Bug report
+description: Something doesn't work the way you expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. If this is a security problem, please don't file it here: use the private "Report a vulnerability" button on the Security tab instead.
+        Please leave out private repository names and paths: replace them with placeholders such as `~/projects/webapp`.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you run, what did you expect, and what happened instead? Paste the `gik:` and `try:` lines.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `gik -C`
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: gik version
+      description: Output of `gik --version`
+  - type: dropdown
+    id: client
+    attributes:
+      label: Client
+      options:
+        - GitKraken Desktop
+        - SourceGit
+        - lazygit
+        - None or not relevant
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Linux
+        - WSL2
+        - Other
