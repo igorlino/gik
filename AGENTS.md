@@ -28,7 +28,7 @@ The README is a front page: what `gik` is, why, how to start, where to read more
 | The pitch, the example output or the list of pages | the README |
 | The pitch, the quickstart or the list of pages, on the website | `site/index.html`, in the same PR as the README |
 | An example in the website terminal or the README banner | the runs in `scripts/sitedemo.go`, then `just site-demo` and `just banner`; never edit `site/demo.js`, `banner.txt` or `banner.svg` by hand |
-| The banner art or the share image `site/og.png` | `scripts/banner.py`, then `just banner` |
+| The banner art, its narrow form for phones, or the share image `site/og.png` | `scripts/banner.py`, then `just banner` |
 | A page for users added to `docs/` | the Documentation table of the README, the list on the website, and `llms.txt` |
 | Anything a user will notice | `CHANGELOG.md`, under Unreleased |
 
