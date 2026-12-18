@@ -5,9 +5,11 @@ package candidates
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -41,19 +43,29 @@ type Config struct {
 func (c Config) HasSource() bool { return c.Zoxide != "" || strings.TrimSpace(c.Roots) != "" }
 
 // List returns the candidates: zoxide first, then GIK_ROOTS, then GitKraken.
-// Paths are cleaned and deduplicated (the first source wins), and only
-// directories that hold a .git entry are kept. Errors in any source are
-// ignored: that source then adds nothing.
+// Paths are cleaned and deduplicated (the first source wins, and so does the
+// form of the path it gave), and only git work tree roots are kept (see
+// isRepo). Two paths that name the same directory through a symlink are one
+// candidate: on macOS zoxide records /private/var/... where GIK_ROOTS may
+// say /var/.... Errors in any source are ignored: that source then adds
+// nothing.
 func List(c Config) []Repo {
 	var out []Repo
 	seen := map[string]bool{}
 	add := func(src string, paths []string) {
 		for _, p := range paths {
 			p = clean(p)
-			if p == "" || seen[p] {
+			if p == "" {
 				continue
 			}
-			seen[p] = true
+			key := p
+			if real, err := filepath.EvalSymlinks(p); err == nil {
+				key = real
+			}
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
 			if isRepo(p) {
 				out = append(out, Repo{Path: p, Name: filepath.Base(p), Source: src})
 			}
@@ -73,13 +85,44 @@ func clean(p string) string {
 	return filepath.Clean(p)
 }
 
+// isRepo reports whether p is the root of a git work tree, without starting
+// git (gik -l must stay fast): p/.git is a git directory, or a file
+// "gitdir: <dir>" (a linked worktree or a submodule) that names one. A .git
+// directory that only other tools wrote into, such as gk or fsmonitor state
+// left in a parent of real repos, is not a repository: git rejects it too.
 func isRepo(p string) bool {
 	fi, err := os.Stat(p)
 	if err != nil || !fi.IsDir() {
 		return false
 	}
-	_, err = os.Lstat(filepath.Join(p, ".git"))
-	return err == nil
+	dotgit := filepath.Join(p, ".git")
+	gi, err := os.Stat(dotgit)
+	if err != nil {
+		return false
+	}
+	if gi.IsDir() {
+		return isGitDir(dotgit)
+	}
+	b, err := os.ReadFile(dotgit)
+	if err != nil {
+		return false
+	}
+	dir, ok := strings.CutPrefix(strings.TrimSpace(string(b)), "gitdir:")
+	if !ok {
+		return false
+	}
+	dir = strings.TrimSpace(dir)
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(p, dir)
+	}
+	return isGitDir(dir)
+}
+
+// isGitDir reports whether dir looks like a git directory: it holds a HEAD
+// file. That is the part of git's own check that a stray .git lacks.
+func isGitDir(dir string) bool {
+	fi, err := os.Stat(filepath.Join(dir, "HEAD"))
+	return err == nil && fi.Mode().IsRegular()
 }
 
 func zoxideRepos(bin string) []string {
@@ -142,8 +185,10 @@ func gitKrakenRepos(home string) []string {
 	}
 	var mapping map[string]any
 	if readJSON(filepath.Join(home, ".gk", "repoMapping.json"), &mapping) {
-		for _, entry := range mapping {
-			paths, _ := field(entry, "paths").([]any)
+		// A map has no order, and the first match of a query wins: walk the
+		// keys sorted, so that the same query opens the same repo every time.
+		for _, key := range slices.Sorted(maps.Keys(mapping)) {
+			paths, _ := field(mapping[key], "paths").([]any)
 			for _, p := range paths {
 				if s, ok := p.(string); ok {
 					out = append(out, s)

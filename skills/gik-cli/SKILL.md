@@ -37,6 +37,9 @@ A word is a path when it is `.`, `..`, starts with `/`, `./`, `../` or `~`, or e
 Any other words are a query: they match known repos like zoxide keywords, and the first match wins.
 Known repos come from zoxide, the child repos of each directory in `GIK_ROOTS` (separated by `:`), and the repos GitKraken Desktop remembers.
 
+On WSL2, opening a repo in GitKraken or SourceGit also brings that window to the front, over the user's terminal: GitKraken opens the new tab only once its window has focus.
+Set `GIK_NO_FOCUS=1` when the user should stay where they are; GitKraken then opens the tab when they click its window.
+
 ## Exit codes
 
 | Code | Meaning | What to do |

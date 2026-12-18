@@ -487,6 +487,9 @@ func TestListLatency(t *testing.T) {
 	var paths []string
 	for i := 0; i < 100; i++ {
 		d := s.mkdir(fmt.Sprintf("many/r%03d/.git", i))
+		if err := os.WriteFile(filepath.Join(d, "HEAD"), []byte("ref: refs/heads/main\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
 		paths = append(paths, filepath.Dir(d))
 	}
 	s.zoxideStub(paths...)
@@ -671,9 +674,13 @@ func TestClientsOnLinux(t *testing.T) {
 			repo := s.repo("proj", false)
 
 			s.stub("gitkraken", "")
+			s.stub("powershell.exe", "")
 			expect(t, s.run(repo, "-c", "gitkraken"), 0, "", "opening "+repo+" in GitKraken")
 			if got := argv(s.waitCalls("gitkraken")); got != "-p "+repo {
 				t.Errorf("gitkraken argv = %q", got)
+			}
+			if osName == "linux" && len(s.calls("powershell.exe")) != 0 {
+				t.Error("powershell.exe must run only on WSL")
 			}
 
 			s.stub("sourcegit", "")
@@ -689,6 +696,67 @@ func TestClientsOnLinux(t *testing.T) {
 				t.Errorf("lazygit argv = %q", got)
 			}
 		})
+	}
+}
+
+// On WSL, gik asks Windows to bring the GitKraken window to the front:
+// GitKraken opens the tab only once its window has focus.
+func TestGitKrakenFocusOnWSL(t *testing.T) {
+	s := newSandbox(t)
+	s.env["GIK_OS"] = "wsl"
+	s.env["DISPLAY"] = ":0"
+	s.env["WSL_DISTRO_NAME"] = "Distro-1"
+	s.stub("gitkraken", "")
+	s.stub("powershell.exe", "")
+	repo := s.repo("proj", false)
+	expect(t, s.run(repo), 0, "", "in GitKraken")
+	calls := s.waitCalls("powershell.exe")
+	if len(calls) != 1 || len(calls[0]) != 4 || calls[0][2] != "-Command" ||
+		!strings.Contains(calls[0][3], "AppActivate('GitKraken Desktop (Distro-1)')") {
+		t.Errorf("powershell.exe argv = %q", argv(calls))
+	}
+}
+
+// GIK_NO_FOCUS=1 turns the WSL focus helper off; without WSL_DISTRO_NAME the
+// title has no distro suffix (AppActivate also matches a title's start).
+func TestFocusOptions(t *testing.T) {
+	s := newSandbox(t)
+	s.env["GIK_OS"] = "wsl"
+	s.env["DISPLAY"] = ":0"
+	s.stub("gitkraken", "")
+	s.stub("powershell.exe", "")
+	repo := s.repo("proj", false)
+
+	s.env["GIK_NO_FOCUS"] = "1"
+	expect(t, s.run(repo), 0, "", "in GitKraken")
+	s.waitCalls("gitkraken")
+	time.Sleep(200 * time.Millisecond)
+	if c := s.calls("powershell.exe"); len(c) != 0 {
+		t.Errorf("GIK_NO_FOCUS=1 still ran powershell.exe: %q", argv(c))
+	}
+
+	delete(s.env, "GIK_NO_FOCUS")
+	expect(t, s.run(repo), 0, "", "in GitKraken")
+	calls := s.waitCalls("powershell.exe")
+	if len(calls) != 1 || !strings.Contains(calls[0][3], "AppActivate('GitKraken Desktop')") {
+		t.Errorf("powershell.exe argv = %q", argv(calls))
+	}
+}
+
+// On WSL, gik asks Windows to bring the SourceGit window to the front. Its
+// title names the repository and the active workspace.
+func TestSourceGitFocusOnWSL(t *testing.T) {
+	s := newSandbox(t)
+	s.env["GIK_OS"] = "wsl"
+	s.env["DISPLAY"] = ":0"
+	s.env["WSL_DISTRO_NAME"] = "Distro-1"
+	s.stub("sourcegit", "")
+	s.stub("powershell.exe", "")
+	repo := s.repo("proj", false)
+	expect(t, s.run(repo, "-c", "sourcegit"), 0, "", "in SourceGit")
+	calls := s.waitCalls("powershell.exe")
+	if len(calls) != 1 || len(calls[0]) != 4 || !strings.Contains(calls[0][3], "AppActivate('proj - Default (Distro-1)')") {
+		t.Errorf("powershell.exe argv = %q", argv(calls))
 	}
 }
 

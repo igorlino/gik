@@ -37,6 +37,20 @@ Each release archive carries a build provenance attestation: `gh attestation ver
 With Go: `go install github.com/igorlino/gik/cmd/gik@latest`, then link `giki` to `gik` and copy the files in [completions](completions) yourself.
 gik runs with `git` alone: `giki` needs `fzf`, and `zoxide` gives the best repo list.
 
+### Uninstall
+
+```bash
+brew uninstall gik                 # gik, giki and the completions
+brew autoremove                    # fzf and zoxide, if nothing else needs them
+brew untap igorlino/tap            # if no other formula from the tap is installed
+npx skills remove gik-cli -g -y    # the agent skill, if you installed it
+```
+
+gik writes no files of its own: no config, cache or state.
+It only reads zoxide's list, GitKraken's repo map and SourceGit's preferences.
+If zsh still offers `gik` completions, remove `~/.zcompdump*` and open a new shell.
+With Go, remove `$(go env GOPATH)/bin/gik`, the `giki` link and the completion files you copied.
+
 ## Why
 
 GitKraken's own `gk graph --gitkraken` passes the current directory as it is.
@@ -70,6 +84,9 @@ A word is a path, not a query, when it is `.`, `..`, starts with `/`, `./`, `../
 
 A client named by `-c` or `GIK_CLIENT` that is not installed is an error: gik does not fall back to another client.
 On Linux, a GUI client needs `DISPLAY` or `WAYLAND_DISPLAY` (WSLg sets both).
+On WSL2, gik asks Windows through `powershell.exe` to bring the GitKraken or SourceGit window to the front, because WSLg does not let them take the focus (GitKraken even waits for it before it opens the tab).
+A helper keeps trying for up to 20 seconds while the client starts, and stops as soon as another window comes to the front, so it never pulls you away from what you switched to.
+`GIK_NO_FOCUS=1` turns it off.
 lazygit needs a terminal; gik replaces itself with it.
 
 ## For scripts and agents
@@ -100,6 +117,7 @@ The [gik-cli skill](skills/gik-cli/SKILL.md) teaches coding agents these rules.
 | `GIK_ROOTS` | directories whose child repositories are known, separated by `:` |
 | `GIK_APP_GITKRAKEN`, `GIK_APP_SOURCEGIT` | macOS app bundle to use instead of the one in `/Applications` |
 | `GIK_BIN_GITKRAKEN`, `GIK_BIN_SOURCEGIT`, `GIK_BIN_LAZYGIT` | program to use instead of the one on `PATH` |
+| `GIK_NO_FOCUS` | `1`: on WSL2, do not bring the client's window to the front |
 
 ## Development
 
