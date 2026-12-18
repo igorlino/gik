@@ -74,7 +74,7 @@ func outsideFences(text string) []string {
 }
 
 var (
-	mdLink  = regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	mdLink  = regexp.MustCompile(`\]\(([^)\s]+)\)|(?:src|srcset)="([^":]+)"`)
 	heading = regexp.MustCompile(`^#{1,6}\s+(.+)$`)
 )
 
@@ -108,7 +108,7 @@ func TestRelativeLinksResolve(t *testing.T) {
 		text := readDoc(t, file)
 		for _, line := range outsideFences(text) {
 			for _, m := range mdLink.FindAllStringSubmatch(line, -1) {
-				link := m[1]
+				link := m[1] + m[2]
 				if strings.Contains(link, "://") || strings.HasPrefix(link, "mailto:") {
 					continue
 				}
@@ -227,12 +227,12 @@ func TestEveryVariableIsDocumented(t *testing.T) {
 
 // The README stays a front page. It counts words, not lines, because the
 // Markdown style puts one sentence on each line.
-// A line that is only an image is not counted: its alt text is read by screen
+// A line that is only an image, in Markdown or in HTML, is not counted: its alt text is read by screen
 // readers in place of the image, and the budget must not make it shorter.
 func TestReadmeBudget(t *testing.T) {
 	n := 0
 	for _, line := range strings.Split(readDoc(t, "README.md"), "\n") {
-		if imageLine.MatchString(line) {
+		if imageLine.MatchString(line) || htmlImageLine.MatchString(line) {
 			continue
 		}
 		for _, f := range strings.Fields(line) {
@@ -295,11 +295,12 @@ func TestExitCodesAgree(t *testing.T) {
 }
 
 var (
-	imageLine = regexp.MustCompile(`^\[?!\[[^\]]*\]\([^)]*\)(\]\([^)]*\))?$`)
-	repoLink  = regexp.MustCompile(`https://github\.com/igorlino/gik/blob/main/([^"#]+)(?:#([^"]+))?"`)
-	localRef  = regexp.MustCompile(`(?:href|src)="([^":#/][^":#]*)"`)
-	siteTab   = regexp.MustCompile(`role="tab"[^>]*>([^<]+)</button>`)
-	demoTab   = regexp.MustCompile(`"tab": "([^"]+)"`)
+	htmlImageLine = regexp.MustCompile(`^<a [^>]*>(<picture>)?(<source [^>]*>)*<img [^>]*>(</picture>)?</a>$`)
+	imageLine     = regexp.MustCompile(`^\[?!\[[^\]]*\]\([^)]*\)(\]\([^)]*\))?$`)
+	repoLink      = regexp.MustCompile(`https://github\.com/igorlino/gik/blob/main/([^"#]+)(?:#([^"]+))?"`)
+	localRef      = regexp.MustCompile(`(?:href|src)="([^":#/][^":#]*)"`)
+	siteTab       = regexp.MustCompile(`role="tab"[^>]*>([^<]+)</button>`)
+	demoTab       = regexp.MustCompile(`"tab": "([^"]+)"`)
 )
 
 // The website links to files of this repository, and loads its own assets.

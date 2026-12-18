@@ -1,5 +1,6 @@
-"""Writes docs/assets/banner.svg, the banner at the top of the README, and
-site/og.png, the picture a link to the website shows when it is shared.
+"""Writes docs/assets/banner.svg, the banner at the top of the README, its
+narrow form docs/assets/banner-narrow.svg for phones, and site/og.png, the
+picture a link to the website shows when it is shared.
 
 Every letter is a vector path taken from DejaVu Sans Mono, so the banner looks
 the same in every browser, whatever fonts the reader has. The terminal shows
@@ -29,6 +30,7 @@ from fontTools.ttLib import TTFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TXT = os.path.join(ROOT, "docs", "assets", "banner.txt")
 SVG = os.path.join(ROOT, "docs", "assets", "banner.svg")
+NARROW = os.path.join(ROOT, "docs", "assets", "banner-narrow.svg")
 PNG = os.path.join(ROOT, "site", "og.png")
 
 FONTS = os.environ.get("DEJAVU", "/usr/share/fonts/truetype/dejavu")
@@ -92,14 +94,14 @@ def spans(line):
     return [(line, FG, False)]
 
 
-def build(W, H, animate, layout):
+def build(W, H, animate, layout, alt=ALT):
     out = []
     add = out.append
     if animate:
         # A test compares this hash with banner.txt, so CI fails when the
         # transcript changed and the SVG was not regenerated.
         add(f"<!-- banner.txt sha256:{hashlib.sha256(TXT_BYTES).hexdigest()} -->")
-    add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{ALT}">')
+    add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{alt}">')
     style_at = len(out)
     add(f"""<defs>
 <linearGradient id="word" x1="0" x2="1" y1="0" y2="0">
@@ -130,51 +132,54 @@ def build(W, H, animate, layout):
     wx, wy, ws = layout["word"]
     add(f'<path d="{bold.path("$", wx, wy, ws)}" fill="{ACC}"/>')
     add(f'<path d="{bold.path("gik", wx + bold.width("$ ", ws), wy, ws)}" fill="url(#word)"/>')
+    ts = layout.get("tagsize", 22)
     for i, tag in enumerate(layout["tagline"]):
-        add(f'<path d="{reg.path(tag, wx + 4, wy + 52 + i * 32, 22)}" fill="{DIM}"/>')
-    uy = wy + 52 + (len(layout["tagline"]) - 1) * 32 + 24
+        add(f'<path d="{reg.path(tag, wx + 4, wy + ts * 2.4 + i * ts * 1.45, ts)}" fill="{DIM}"/>')
+    uy = wy + ts * 2.4 + (len(layout["tagline"]) - 1) * ts * 1.45 + ts * 1.1
     add(f'<rect x="{wx + 4}" y="{uy}" width="64" height="3" rx="1.5" fill="url(#word)"/>')
 
-    # Terminal window.
-    tx, ty, tw, th = layout["term"]
-    add(f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="12" fill="{PANEL}" stroke="{LINE}"/>')
-    add(f'<path d="M{tx} {ty + 32}h{tw}" stroke="{LINE}"/>')
-    for i, c in enumerate(["#ff5f57", "#febc2e", "#28c840"]):
-        add(f'<circle cx="{tx + 18 + i * 18}" cy="{ty + 16}" r="5.5" fill="{c}"/>')
-    add(f'<path d="{reg.path("gik", tx + tw / 2 - reg.width("gik", 12) / 2, ty + 20, 12)}" fill="{DIM}"/>')
+    # Terminal window, unless the layout has none.
+    t = 0.0
+    if layout.get("term"):
+        tx, ty, tw, th = layout["term"]
+        add(f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="12" fill="{PANEL}" stroke="{LINE}"/>')
+        add(f'<path d="M{tx} {ty + 32}h{tw}" stroke="{LINE}"/>')
+        for i, c in enumerate(["#ff5f57", "#febc2e", "#28c840"]):
+            add(f'<circle cx="{tx + 18 + i * 18}" cy="{ty + 16}" r="5.5" fill="{c}"/>')
+        add(f'<path d="{reg.path("gik", tx + tw / 2 - reg.width("gik", 12) / 2, ty + 20, 12)}" fill="{DIM}"/>')
 
-    size, lh = layout["font"], layout["font"] * 1.6
-    x0, y = tx + 20, ty + 60
-    t = 0.4  # seconds: when the next thing appears
-    for line in LINES:
-        if line is None:
-            y += lh * 0.6
-            continue
-        if reg.width(line, size) > tw - 40:
-            sys.exit(f"banner: {line!r} is wider than the terminal")
-        cx = x0
-        for text, colour, typed in spans(line):
-            for piece in (text if typed else [text]):
-                add(f'<path class="t" d="{reg.path(piece, cx, y, size)}" fill="{colour}" style="animation-delay:{t:.2f}s"/>')
-                cx += reg.width(piece, size)
+        size, lh = layout["font"], layout["font"] * 1.6
+        x0, y = tx + 20, ty + 60
+        t = 0.4  # seconds: when the next thing appears
+        for line in LINES:
+            if line is None:
+                y += lh * 0.6
+                continue
+            if reg.width(line, size) > tw - 40:
+                sys.exit(f"banner: {line!r} is wider than the terminal")
+            cx = x0
+            for text, colour, typed in spans(line):
+                for piece in (text if typed else [text]):
+                    add(f'<path class="t" d="{reg.path(piece, cx, y, size)}" fill="{colour}" style="animation-delay:{t:.2f}s"/>')
+                    cx += reg.width(piece, size)
+                    if typed:
+                        t += 0.06
                 if typed:
-                    t += 0.06
-            if typed:
-                t += 0.3
-        t += 0.15
-        y += lh
-    if y > ty + th:
-        sys.exit("banner: banner.txt is taller than the terminal")
+                    t += 0.3
+            t += 0.15
+            y += lh
+        if y > ty + th:
+            sys.exit("banner: banner.txt is taller than the terminal")
 
-    # The prompt and a blinking cursor after the last line.
-    last = next(l for l in reversed(LINES) if l and " $ " in l and not l.startswith("gik:"))
-    cwd = last.split(" $ ")[0]
-    add(f'<path class="t" d="{reg.path(cwd + " ", x0, y, size)}" fill="{ACC2}" style="animation-delay:{t:.2f}s"/>')
-    px = x0 + reg.width(cwd + " ", size)
-    add(f'<path class="t" d="{reg.path("$ ", px, y, size)}" fill="{ACC}" style="animation-delay:{t:.2f}s"/>')
-    blinks = int(MOTION_END - t)  # whole 1 s blinks that end visible in time
-    assert t < MOTION_END - 1, f"the terminal ends at {t:.1f}s: shorten banner.txt or the timing"
-    add(f'<g class="t" style="animation-delay:{t:.2f}s"><rect class="cur" style="animation-delay:{t:.2f}s" x="{px + reg.width("$ ", size):.1f}" y="{y - size + 2:.1f}" width="8" height="{size + 2}" fill="{ACC}"/></g>')
+        # The prompt and a blinking cursor after the last line.
+        last = next(l for l in reversed(LINES) if l and " $ " in l and not l.startswith("gik:"))
+        cwd = last.split(" $ ")[0]
+        add(f'<path class="t" d="{reg.path(cwd + " ", x0, y, size)}" fill="{ACC2}" style="animation-delay:{t:.2f}s"/>')
+        px = x0 + reg.width(cwd + " ", size)
+        add(f'<path class="t" d="{reg.path("$ ", px, y, size)}" fill="{ACC}" style="animation-delay:{t:.2f}s"/>')
+        blinks = int(MOTION_END - t)  # whole 1 s blinks that end visible in time
+        assert t < MOTION_END - 1, f"the terminal ends at {t:.1f}s: shorten banner.txt or the timing"
+        add(f'<g class="t" style="animation-delay:{t:.2f}s"><rect class="cur" style="animation-delay:{t:.2f}s" x="{px + reg.width("$ ", size):.1f}" y="{y - size + 2:.1f}" width="8" height="{size + 2}" fill="{ACC}"/></g>')
     add("</g>")
     add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="22" fill="none" stroke="{LINE}"/>')
     add("</svg>")
@@ -208,6 +213,15 @@ banner, t = build(1280, 400, True, {
 })
 open(SVG, "w").write(banner)
 print(f"{os.path.relpath(SVG, ROOT)}: {len(banner) // 1024} KiB, terminal done at {t:.1f}s")
+
+# Phones show the README banner at about 320 px wide, too small for the
+# terminal: the README swaps in this one below 700 px.
+narrow, _ = build(640, 240, False, {
+    "graph": (585, 75), "word": (40, 115, 96),
+    "tagline": ["open a repo in your git client"], "tagsize": 26,
+}, alt="gik: open a repo in your git client")
+open(NARROW, "w").write(narrow)
+print(f"{os.path.relpath(NARROW, ROOT)}: {len(narrow) // 1024} KiB")
 
 og, _ = build(1200, 630, False, {
     "graph": (1120, 70), "word": (72, 150, 120),

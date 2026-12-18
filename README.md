@@ -1,6 +1,7 @@
 # gik
 
-[![gik banner. In a terminal, gik run in ~/projects/webapp/src/api opens ~/projects/webapp in SourceGit. Run in ~/notes, it reports that the directory is not inside a git repository and suggests giki. Links to the gik website.](docs/assets/banner.svg)](https://igorlino.github.io/gik/)
+<!-- rumdl-disable-next-line MD033 -->
+<a href="https://igorlino.github.io/gik/"><picture><source media="(max-width: 700px)" srcset="docs/assets/banner-narrow.svg"><img src="docs/assets/banner.svg" alt="gik banner. In a terminal, gik run in ~/projects/webapp/src/api opens ~/projects/webapp in SourceGit. Run in ~/notes, it reports that the directory is not inside a git repository and suggests giki. Links to the gik website."></picture></a>
 
 **Open a git repository in GitKraken, SourceGit or lazygit from the shell, as `code .` does for VS Code.**
 `gik` finds the repository root from any subdirectory, from a path, or from a part of the repository's name.
