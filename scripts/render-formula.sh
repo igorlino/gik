@@ -27,7 +27,7 @@ linux_amd64="$(sum linux amd64)"
 
 cat <<EOF
 class Gik < Formula
-  desc "Open a git repository in GitKraken, SourceGit or lazygit"
+  desc "Open a git repository in your git client: GitKraken, SourceGit or lazygit"
   homepage "https://github.com/${repo}"
   license "MIT"
 
