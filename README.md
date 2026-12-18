@@ -108,7 +108,7 @@ Machine-readable index: [`llms.txt`](llms.txt).
 ## Status
 
 `gik` is an independent open source project, maintained by one person in their own time.
-Bugs and ideas: [CONTRIBUTING.md](CONTRIBUTING.md).
+Bugs, ideas and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
 Security reports: [SECURITY.md](SECURITY.md).
 
 ## License
