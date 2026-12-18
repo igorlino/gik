@@ -1,6 +1,6 @@
 # gik
 
-> gik is a single-binary CLI that opens a git repository in GitKraken, SourceGit or lazygit from the shell, as `code .` does for VS Code. It resolves the repository root from any subdirectory, from a path, or from a part of the repository's name, and lists the repositories the user works in.
+> gik is a single-binary CLI that opens a git repository in the user's git client from the shell: GitKraken, SourceGit or lazygit. It works as `code .` does for VS Code. It resolves the repository root from any subdirectory, from a path, or from a part of the repository's name, and lists the repositories the user works in.
 
 Agents: resolve with `gik -n` (prints the root, opens nothing), list with `gik -l -j`, check what is installed with `gik -C -j`. Never run `giki`, `gik -i` or `gik -c lazygit`: they need a terminal. Exit codes: 0 done, 1 not a repository or no match, 2 usage error or no terminal, 4 a needed program is missing, 130 the picker was cancelled.
 
