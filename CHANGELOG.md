@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `brew info gik` describes gik as it opens: in your git client, then the clients it supports.
+
 ## 0.1.2 (2026-12-18)
 
 - A website at <https://igorlino.github.io/gik/> with real output of `gik`, a banner at the top of the README, and `llms.txt` for agents.
