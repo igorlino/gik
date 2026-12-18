@@ -1,0 +1,6 @@
+~/projects/webapp/src/api $ gik
+gik: opening ~/projects/webapp in SourceGit (repo root of src/api/)
+
+~/notes $ gik
+gik: ~/notes is not inside a git repository
+try: giki

@@ -8,7 +8,7 @@ _default:
 
 [doc('Run every check: format, vet, tests, shell and Markdown lint')]
 [group('check')]
-check: fmt-check vet test lint-shell lint-md
+check: fmt-check vet test lint-shell lint-md site-demo-check
 
 [doc('Fail on unformatted Go files')]
 [group('check')]
@@ -54,3 +54,23 @@ lint-md:
 build:
     go build -trimpath -ldflags "-X main.version={{ version }}" -o bin/gik ./cmd/gik
     ln -sf gik bin/giki
+
+[doc('Regenerate site/demo.js and docs/assets/banner.txt from the binary')]
+[group('site')]
+site-demo: build
+    go run scripts/sitedemo.go
+
+[doc('Fail when site/demo.js or docs/assets/banner.txt is stale')]
+[group('check')]
+site-demo-check: site-demo
+    git diff --exit-code site/demo.js docs/assets/banner.txt
+
+[doc('Redraw docs/assets/banner.svg and site/og.png from banner.txt')]
+[group('site')]
+banner:
+    uv run --with fonttools --with cairosvg python scripts/banner.py
+
+[doc('Serve the website on http://localhost:8000')]
+[group('site')]
+site-serve:
+    python3 -m http.server 8000 --directory site

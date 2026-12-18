@@ -26,9 +26,14 @@ The README is a front page: what `gik` is, why, how to start, where to read more
 | An install method, verification or uninstall step | `docs/installation.md` |
 | An exit code or the JSON shape | the README tables and `skills/gik-cli/SKILL.md` |
 | The pitch, the example output or the list of pages | the README |
+| The pitch, the quickstart or the list of pages, on the website | `site/index.html`, in the same PR as the README |
+| An example in the website terminal or the README banner | the runs in `scripts/sitedemo.go`, then `just site-demo` and `just banner`; never edit `site/demo.js`, `banner.txt` or `banner.svg` by hand |
+| The banner art or the share image `site/og.png` | `scripts/banner.py`, then `just banner` |
+| A page for users added to `docs/` | the Documentation table of the README, the list on the website, and `llms.txt` |
 | Anything a user will notice | `CHANGELOG.md`, under Unreleased |
 
 - Paste real output of the binary, run in a sandbox with neutral paths such as `~/projects/webapp`.
 - Add a row or a bullet; do not extend a sentence to fit a feature in.
-- `cmd/gik/docs_test.go` fails on a broken relative link, an undocumented flag or variable, or a README over its word budget.
+- `cmd/gik/docs_test.go` fails on a broken relative link, an undocumented flag or variable, a README over its word budget, a website link or tab that does not match, or a banner not drawn from the current `banner.txt`.
+  `just site-demo-check`, part of `just check`, fails when the website terminal or the banner text is no longer real output.
   A failing budget means the text belongs in `docs/`: move it, do not raise the limit.
