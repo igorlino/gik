@@ -236,3 +236,51 @@ func TestReadmeBudget(t *testing.T) {
 		t.Errorf("README.md has %d words (limit %d): move the detail to a page in docs/", n, maxReadmeWords)
 	}
 }
+
+// exitCodes are the codes in the first column of the table under the
+// "## Exit codes" heading of a Markdown page.
+func exitCodes(t *testing.T, rel string) []string {
+	t.Helper()
+	var codes []string
+	in := false
+	for _, line := range strings.Split(readDoc(t, rel), "\n") {
+		if strings.HasPrefix(line, "#") {
+			in = strings.TrimSpace(strings.TrimLeft(line, "#")) == "Exit codes"
+			continue
+		}
+		if !in || !strings.HasPrefix(line, "| ") {
+			continue
+		}
+		cell := strings.TrimSpace(strings.Split(line, "|")[1])
+		if cell != "" && strings.Trim(cell, "0123456789") == "" {
+			codes = append(codes, cell)
+		}
+	}
+	if len(codes) == 0 {
+		t.Fatalf("%s has no exit codes table", rel)
+	}
+	return codes
+}
+
+// The README, the gik-cli skill and gik -h list the same exit codes.
+func TestExitCodesAgree(t *testing.T) {
+	readme := strings.Join(exitCodes(t, "README.md"), " ")
+	if skill := strings.Join(exitCodes(t, "skills/gik-cli/SKILL.md"), " "); skill != readme {
+		t.Errorf("exit codes: README.md has %s, skills/gik-cli/SKILL.md has %s", readme, skill)
+	}
+	out, err := exec.Command(gikBin, "-h").CombinedOutput()
+	if err != nil {
+		t.Fatalf("gik -h: %v\n%s", err, out)
+	}
+	_, help, ok := strings.Cut(string(out), "Exit codes:")
+	if !ok {
+		t.Fatal("gik -h has no Exit codes section")
+	}
+	var codes []string
+	for _, m := range regexp.MustCompile(`(?:^|,)\s*(\d+) `).FindAllStringSubmatch(strings.Join(strings.Fields(help), " "), -1) {
+		codes = append(codes, m[1])
+	}
+	if got := strings.Join(codes, " "); got != readme {
+		t.Errorf("exit codes: README.md has %s, gik -h has %s", readme, got)
+	}
+}

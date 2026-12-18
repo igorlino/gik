@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The README is a front page, and the reference moves to [Usage](docs/usage.md) and [Installation](docs/installation.md), which ship in the release archives.
+- The `gik-cli` skill no longer loads for the root of the current repository, gives lazygit commands to the user, and asks when a name matches several repos.
 
 ## 0.1.1 (2026-12-18)
 
