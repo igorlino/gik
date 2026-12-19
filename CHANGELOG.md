@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 (2026-12-19)
 
 - `brew info gik` describes gik as it opens: in your git client, then the clients it supports.
 - The `gik-cli` skill installs in Claude Code as a plugin: `/plugin install gik@igorlino`, from the igorlino marketplace.
