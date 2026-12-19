@@ -1,6 +1,6 @@
 # Installation
 
-Install `gik` with Homebrew or Go, verify a release, and uninstall it.
+Install `gik` with Homebrew or Go, add the agent skill, verify a release, and uninstall it.
 
 ## Homebrew
 
@@ -25,6 +25,24 @@ Copy the files in [completions](../completions) yourself: `_gik` into a director
 `gik` runs with `git` alone.
 `giki` needs `fzf`, and `zoxide` gives the best repo list.
 
+## Agent skill
+
+The [gik-cli skill](../skills/gik-cli/SKILL.md) teaches a coding agent to use `gik`.
+Install it with the [skills CLI](https://github.com/vercel-labs/skills), for Claude Code, Codex, Cursor and other agents:
+
+```bash
+npx skills add igorlino/gik -g
+```
+
+Or, in Claude Code, as a plugin from the igorlino marketplace:
+
+```text
+/plugin marketplace add igorlino/agent-skills
+/plugin install gik@igorlino
+```
+
+The plugin downloads only the skill folder, not the rest of this repository.
+
 ## Verify a release
 
 Each release archive carries a build provenance attestation:
@@ -41,8 +59,10 @@ The release also lists the SHA256 checksum of each archive in `gik-<version>-che
 brew uninstall gik                 # gik, giki and the completions
 brew autoremove                    # fzf and zoxide, if nothing else needs them
 brew untap igorlino/tap            # if no other formula from the tap is installed
-npx skills remove gik-cli -g -y    # the agent skill, if you installed it
+npx skills remove gik-cli -g -y    # the agent skill, if you installed it with npx
 ```
+
+In Claude Code, remove the plugin with `/plugin uninstall gik@igorlino`.
 
 With Go, remove `$(go env GOPATH)/bin/gik`, the `giki` link and the completion files you copied.
 
